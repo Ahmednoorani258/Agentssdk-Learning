@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv, find_dotenv
-from agents import Agent, Runner, AsyncOpenAI, OpenAIChatCompletionsModel, function_tool, StopAtTools
+from agents import Agent, Runner, AsyncOpenAI,ModelSettings, OpenAIChatCompletionsModel, function_tool
 
 _: bool = load_dotenv(find_dotenv())
 
@@ -31,17 +31,25 @@ def get_travel_plan(city: str) -> str:
     """Plan Travel for your city"""
     return f"Travel Plan is not available"
 
+check_agent :Agent = Agent(
+    name="Weather Agent",  
+    tools=[get_travel_plan,get_weather], 
+    model=llm_model, 
+    tool_use_behavior="stop_on_first_tool",
+    model_settings=ModelSettings(tool_choice="get_travel_plan") 
+)
+
 
 base_agent: Agent = Agent(
     name="WeatherAgent",
     instructions="You are a helpful assistant.",
     model=llm_model,
     tools=[get_weather, get_travel_plan],
-    tool_use_behavior=StopAtTools(stop_at_tool_names=["get_travel_plan"])
+    # tool_use_behavior=StopAtTools(stop_at_tool_names=["get_travel_plan"])
 )
 
 # res = Runner.run_sync(base_agent, "What is weather in Lahore")
-res = Runner.run_sync(base_agent, "what is weather in lahore ")
+res = Runner.run_sync(check_agent, "What is weather in Lahore")
 print(res.final_output)
 
 # 1. NLP answer = loop finished
